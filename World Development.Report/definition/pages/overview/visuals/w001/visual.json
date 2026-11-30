@@ -23,7 +23,7 @@
                     "textStyle": {
                       "fontWeight": "bold",
                       "fontSize": "20pt",
-                      "color": "#0B6E4F"
+                      "color": "#FFFFFF"
                     }
                   }
                 ]
@@ -34,7 +34,7 @@
                     "value": "217 economies, 2000-2025 | latest available value up to the selected year | Source: World Bank WDI",
                     "textStyle": {
                       "fontSize": "10pt",
-                      "color": "#52606D"
+                      "color": "#E9DDFB"
                     }
                   }
                 ]
@@ -64,7 +64,25 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#5B2A86'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
                 }
               }
             }
