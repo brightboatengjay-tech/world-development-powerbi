@@ -1,0 +1,93 @@
+/// Dimension: World Bank economies and aggregate groups, with region, income group and lending type.
+table Countries
+	lineageTag: 453a7484-7999-4513-a500-62500d070699
+
+	column 'Country Code'
+		dataType: string
+		lineageTag: 1be4c12c-62bc-4a6e-98f4-a6118e2fd348
+		summarizeBy: none
+		sourceColumn: Country Code
+
+	column 'ISO2 Code'
+		dataType: string
+		lineageTag: ed4282fa-3786-41aa-bed1-0466cc3c054b
+		summarizeBy: none
+		sourceColumn: ISO2 Code
+
+	column Country
+		dataType: string
+		lineageTag: 79286aba-24da-4bb9-b3f4-a5d7eb262e23
+		dataCategory: Country
+		summarizeBy: none
+		sourceColumn: Country
+
+	column Region
+		dataType: string
+		lineageTag: 1c2eb1bf-e78c-4965-a17a-bdc6ecd6bce2
+		summarizeBy: none
+		sourceColumn: Region
+
+	column 'Income Group'
+		dataType: string
+		lineageTag: 17c28f9c-bf6b-4240-a592-db810b7c6c9b
+		summarizeBy: none
+		sourceColumn: Income Group
+
+	column 'Lending Type'
+		dataType: string
+		lineageTag: e418b516-d248-422c-9309-218ccf825990
+		summarizeBy: none
+		sourceColumn: Lending Type
+
+	column 'Capital City'
+		dataType: string
+		lineageTag: 89909817-dd79-47b4-8911-b831040226e8
+		summarizeBy: none
+		sourceColumn: Capital City
+
+	column Latitude
+		dataType: double
+		lineageTag: 2819cdbc-d885-4b11-99cb-63fabe161ba9
+		dataCategory: Latitude
+		summarizeBy: none
+		sourceColumn: Latitude
+
+	column Longitude
+		dataType: double
+		lineageTag: d6e31387-af2b-40f7-9298-9afb68813f56
+		dataCategory: Longitude
+		summarizeBy: none
+		sourceColumn: Longitude
+
+	column 'Is Aggregate'
+		dataType: boolean
+		isHidden
+		lineageTag: e2671ee4-3efa-44c1-bde0-e712b5262362
+		summarizeBy: none
+		sourceColumn: Is Aggregate
+
+	partition Countries = m
+		mode: import
+		source =
+				let
+				    Source = Json.Document(Web.Contents("https://api.worldbank.org/v2", [RelativePath = "country", Query = [format = "json", per_page = "400"]])),
+				    Records = Source{1},
+				    Rows = List.Transform(
+				        Records,
+				        (r) => [
+				            #"Country Code" = r[id],
+				            #"ISO2 Code" = r[iso2Code],
+				            Country = r[name],
+				            Region = Text.Trim(r[region][value]),
+				            #"Income Group" = Text.Trim(r[incomeLevel][value]),
+				            #"Lending Type" = Text.Trim(r[lendingType][value]),
+				            #"Capital City" = r[capitalCity],
+				            Latitude = try Number.From(r[latitude], "en-US") otherwise null,
+				            Longitude = try Number.From(r[longitude], "en-US") otherwise null,
+				            #"Is Aggregate" = Text.Trim(r[region][value]) = "Aggregates"
+				        ]
+				    ),
+				    Result = Table.FromRecords(Rows, type table [#"Country Code" = text, #"ISO2 Code" = text, Country = text, Region = text, #"Income Group" = text, #"Lending Type" = text, #"Capital City" = text, Latitude = number, Longitude = number, #"Is Aggregate" = logical])
+				in
+				    Result
+

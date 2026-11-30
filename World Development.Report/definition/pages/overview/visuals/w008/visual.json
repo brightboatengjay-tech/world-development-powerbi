@@ -1,0 +1,37 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "w008",
+  "position": {
+    "x": 852,
+    "y": 92,
+    "z": 8000,
+    "width": 196,
+    "height": 96,
+    "tabOrder": 8
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Internet Users %"
+                }
+              },
+              "queryRef": "_Measures.Internet Users %",
+              "nativeQueryRef": "Internet Users %"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

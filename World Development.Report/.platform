@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "World Development"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "89681b40-1a6a-46b5-801b-9ac836b84747"
+  }
+}

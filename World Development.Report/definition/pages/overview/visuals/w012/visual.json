@@ -1,0 +1,92 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "w012",
+  "position": {
+    "x": 20,
+    "y": 468,
+    "z": 12000,
+    "height": 236,
+    "width": 610,
+    "tabOrder": 12
+  },
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Countries"
+                    }
+                  },
+                  "Property": "Income Group"
+                }
+              },
+              "queryRef": "Countries.Income Group",
+              "nativeQueryRef": "Income Group",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Share of World Population %"
+                }
+              },
+              "queryRef": "_Measures.Share of World Population %",
+              "nativeQueryRef": "Share of World Population %"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Share of World GDP %"
+                }
+              },
+              "queryRef": "_Measures.Share of World GDP %",
+              "nativeQueryRef": "Share of World GDP %"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Share of World Population vs GDP by Income Group'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

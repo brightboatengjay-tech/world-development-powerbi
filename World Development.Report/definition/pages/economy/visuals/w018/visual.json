@@ -1,0 +1,37 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "w018",
+  "position": {
+    "x": 228,
+    "y": 92,
+    "z": 18000,
+    "width": 196,
+    "height": 96,
+    "tabOrder": 18
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "GDP Growth %"
+                }
+              },
+              "queryRef": "_Measures.GDP Growth %",
+              "nativeQueryRef": "GDP Growth %"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

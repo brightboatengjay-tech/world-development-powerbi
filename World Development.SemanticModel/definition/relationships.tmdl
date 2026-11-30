@@ -1,0 +1,12 @@
+relationship 'Indicator Values_Country Code_Countries_Country Code'
+	fromColumn: 'Indicator Values'.'Country Code'
+	toColumn: Countries.'Country Code'
+
+relationship 'Indicator Values_Indicator Code_Indicators_Indicator Code'
+	fromColumn: 'Indicator Values'.'Indicator Code'
+	toColumn: Indicators.'Indicator Code'
+
+relationship 'Indicator Values_Year_Years_Year'
+	fromColumn: 'Indicator Values'.Year
+	toColumn: Years.Year
+

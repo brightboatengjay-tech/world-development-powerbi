@@ -1,0 +1,23 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["MCP-PBIModeling","DevMode"]
+
+annotation PBI_QueryOrder = ["Indicators","Countries","Indicator Values","IndicatorList"]
+
+ref table Indicators
+ref table Countries
+ref table 'Indicator Values'
+ref table Years
+ref table _Measures
+
+ref cultureInfo en-US
+

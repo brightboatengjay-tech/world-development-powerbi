@@ -1,0 +1,366 @@
+/// Home table for all KPI measures.
+table _Measures
+	lineageTag: 50795da8-6ba3-4fe0-b75f-650b65b39867
+
+	/// Core engine: for each economy (aggregates excluded), the most recent non-blank value of the indicator in context, at or before the selected year; summed across economies.
+	measure 'Latest Value' =
+			VAR yr = MAX ( Years[Year] )
+			RETURN
+			    SUMX (
+			        CALCULATETABLE ( VALUES ( Countries[Country Code] ), Countries[Is Aggregate] = FALSE () ),
+			        CALCULATE (
+			            LASTNONBLANKVALUE ( Years[Year], SUM ( 'Indicator Values'[Value] ) ),
+			            REMOVEFILTERS ( Years ),
+			            Years[Year] <= yr
+			        )
+			    )
+		formatString: #,0.00
+		isHidden
+		displayFolder: 0. Engine
+		lineageTag: fed2990a-f2e1-4433-b1d5-02e92ede0d01
+
+	measure _GDP = CALCULATE ( [Latest Value], Indicators[Indicator Code] = "NY.GDP.MKTP.CD" )
+		isHidden
+		displayFolder: 0. Engine
+		lineageTag: 1b8f3e77-e68d-4f3f-9b09-da1a6e1d085a
+
+	measure _Population = CALCULATE ( [Latest Value], Indicators[Indicator Code] = "SP.POP.TOTL" )
+		isHidden
+		displayFolder: 0. Engine
+		lineageTag: ede4c22c-8249-4445-ac1a-bceaeaf410f6
+
+	measure '_GDP Growth' = CALCULATE ( [Latest Value], Indicators[Indicator Code] = "NY.GDP.MKTP.KD.ZG" )
+		isHidden
+		displayFolder: 0. Engine
+		lineageTag: 52527049-b978-4e26-a816-087e3ec2e73e
+
+	measure _Inflation = CALCULATE ( [Latest Value], Indicators[Indicator Code] = "FP.CPI.TOTL.ZG" )
+		isHidden
+		displayFolder: 0. Engine
+		lineageTag: 22ce4736-72ec-46ab-b8d4-afc7cacf1e64
+
+	measure _Unemployment = CALCULATE ( [Latest Value], Indicators[Indicator Code] = "SL.UEM.TOTL.ZS" )
+		isHidden
+		displayFolder: 0. Engine
+		lineageTag: 914f05f5-e67a-4809-bc5b-7cf016391019
+
+	measure _Urban = CALCULATE ( [Latest Value], Indicators[Indicator Code] = "SP.URB.TOTL.IN.ZS" )
+		isHidden
+		displayFolder: 0. Engine
+		lineageTag: fe1ccfc8-cf7f-4fc8-b9ec-eea7c3494eb5
+
+	measure '_Life Expectancy' = CALCULATE ( [Latest Value], Indicators[Indicator Code] = "SP.DYN.LE00.IN" )
+		isHidden
+		displayFolder: 0. Engine
+		lineageTag: ec29ba0d-2543-4dbd-8e05-037fa5e97497
+
+	measure '_Infant Mortality' = CALCULATE ( [Latest Value], Indicators[Indicator Code] = "SP.DYN.IMRT.IN" )
+		isHidden
+		displayFolder: 0. Engine
+		lineageTag: f176cd5a-d64a-4823-a29b-beed04aa5616
+
+	measure '_Health Spend' = CALCULATE ( [Latest Value], Indicators[Indicator Code] = "SH.XPD.CHEX.GD.ZS" )
+		isHidden
+		displayFolder: 0. Engine
+		lineageTag: 69e3128d-81f5-4993-b1e3-8ba2a006fc22
+
+	measure _Electricity = CALCULATE ( [Latest Value], Indicators[Indicator Code] = "EG.ELC.ACCS.ZS" )
+		isHidden
+		displayFolder: 0. Engine
+		lineageTag: 3fff0e97-a5a7-4d18-8a80-42d4c187760b
+
+	measure _Internet = CALCULATE ( [Latest Value], Indicators[Indicator Code] = "IT.NET.USER.ZS" )
+		isHidden
+		displayFolder: 0. Engine
+		lineageTag: b7c0e599-1e21-4cf4-a2d0-72eefd1cc706
+
+	/// Sum of GDP (current US$) across economies in context; latest available value up to the selected year. Aggregates excluded.
+	measure 'GDP (US$)' = [_GDP]
+		formatString: \$#,0
+		displayFolder: 1. Economy
+		lineageTag: d4a31364-6830-4251-8a09-8cfdc35a9bca
+
+	/// Total GDP divided by total population, using only economies that report both. Correct way to aggregate a per-person figure (not an average of country averages).
+	measure 'GDP per Capita (US$)' =
+			VAR t =
+			    FILTER (
+			        ADDCOLUMNS (
+			            CALCULATETABLE ( VALUES ( Countries[Country Code] ), Countries[Is Aggregate] = FALSE () ),
+			            "@gdp", [_GDP],
+			            "@pop", [_Population]
+			        ),
+			        NOT ISBLANK ( [@gdp] ) && NOT ISBLANK ( [@pop] )
+			    )
+			RETURN
+			    DIVIDE ( SUMX ( t, [@gdp] ), SUMX ( t, [@pop] ) )
+		formatString: \$#,0
+		displayFolder: 1. Economy
+		lineageTag: 0747dac9-cb12-46fe-9ac9-4b3c592a4826
+
+	/// Real GDP growth, weighted by each economy's GDP.
+	measure 'GDP Growth %' =
+			VAR t =
+			    FILTER (
+			        ADDCOLUMNS (
+			            CALCULATETABLE ( VALUES ( Countries[Country Code] ), Countries[Is Aggregate] = FALSE () ),
+			            "@v", [_GDP Growth],
+			            "@w", [_GDP]
+			        ),
+			        NOT ISBLANK ( [@v] ) && NOT ISBLANK ( [@w] )
+			    )
+			RETURN
+			    DIVIDE ( SUMX ( t, [@v] * [@w] ), SUMX ( t, [@w] ) )
+		formatString: 0.0"%"
+		displayFolder: 1. Economy
+		lineageTag: 8df3e879-0737-4e64-9a2d-7ddeacf04017
+
+	/// Median consumer-price inflation across reporting economies. Median, not average, because a few hyperinflation economies would distort a mean.
+	measure 'Inflation % (median)' =
+			VAR t =
+			    FILTER (
+			        ADDCOLUMNS (
+			            CALCULATETABLE ( VALUES ( Countries[Country Code] ), Countries[Is Aggregate] = FALSE () ),
+			            "@v", [_Inflation]
+			        ),
+			        NOT ISBLANK ( [@v] )
+			    )
+			RETURN
+			    MEDIANX ( t, [@v] )
+		formatString: 0.0"%"
+		displayFolder: 1. Economy
+		lineageTag: 6240a12d-fb10-4971-9949-c031a7f4cb1d
+
+	/// ILO-modeled unemployment, weighted by labor force.
+	measure 'Unemployment %' =
+			VAR t =
+			    FILTER (
+			        ADDCOLUMNS (
+			            CALCULATETABLE ( VALUES ( Countries[Country Code] ), Countries[Is Aggregate] = FALSE () ),
+			            "@v", [_Unemployment],
+			            "@w", [_Labor Force]
+			        ),
+			        NOT ISBLANK ( [@v] ) && NOT ISBLANK ( [@w] )
+			    )
+			RETURN
+			    DIVIDE ( SUMX ( t, [@v] * [@w] ), SUMX ( t, [@w] ) )
+		formatString: 0.0"%"
+		displayFolder: 1. Economy
+		lineageTag: 1ffd20ad-aa15-4ef0-941c-04abfeb7173e
+
+	/// Total population of economies in context.
+	measure Population = [_Population]
+		formatString: #,0
+		displayFolder: 2. People
+		lineageTag: 29b24b64-c0ab-47e7-b679-485dad866898
+
+	/// Share of people living in urban areas, population-weighted.
+	measure 'Urban Population %' =
+			VAR t =
+			    FILTER (
+			        ADDCOLUMNS (
+			            CALCULATETABLE ( VALUES ( Countries[Country Code] ), Countries[Is Aggregate] = FALSE () ),
+			            "@v", [_Urban],
+			            "@w", [_Population]
+			        ),
+			        NOT ISBLANK ( [@v] ) && NOT ISBLANK ( [@w] )
+			    )
+			RETURN
+			    DIVIDE ( SUMX ( t, [@v] * [@w] ), SUMX ( t, [@w] ) )
+		formatString: 0.0"%"
+		displayFolder: 2. People
+		lineageTag: c5b51cf2-63fa-478d-bb6d-35a3b918d346
+
+	/// Number of economies (not aggregates) with population data in context.
+	measure Economies =
+			COUNTROWS (
+			    FILTER (
+			        CALCULATETABLE ( VALUES ( Countries[Country Code] ), Countries[Is Aggregate] = FALSE () ),
+			        NOT ISBLANK ( [_Population] )
+			    )
+			)
+		formatString: #,0
+		displayFolder: 2. People
+		lineageTag: 5375cf8f-102b-4606-b744-60adc24987d1
+
+	measure 'Share of World Population %' = DIVIDE ( [Population], CALCULATE ( [Population], REMOVEFILTERS ( Countries ) ) )
+		formatString: 0.0%
+		displayFolder: 2. People
+		lineageTag: 54b82adb-89c3-4e3a-b001-80872c0932da
+
+	measure 'Share of World GDP %' = DIVIDE ( [GDP (US$)], CALCULATE ( [GDP (US$)], REMOVEFILTERS ( Countries ) ) )
+		formatString: 0.0%
+		displayFolder: 1. Economy
+		lineageTag: 01f42912-f434-47f2-b9a8-4333fa9521bf
+
+	/// Life expectancy at birth, population-weighted.
+	measure 'Life Expectancy (yrs)' =
+			VAR t =
+			    FILTER (
+			        ADDCOLUMNS (
+			            CALCULATETABLE ( VALUES ( Countries[Country Code] ), Countries[Is Aggregate] = FALSE () ),
+			            "@v", [_Life Expectancy],
+			            "@w", [_Population]
+			        ),
+			        NOT ISBLANK ( [@v] ) && NOT ISBLANK ( [@w] )
+			    )
+			RETURN
+			    DIVIDE ( SUMX ( t, [@v] * [@w] ), SUMX ( t, [@w] ) )
+		formatString: 0.0
+		displayFolder: 3. Health
+		lineageTag: 1b3fa3b6-b294-45de-ac8d-91873113c5bf
+
+	/// Infant deaths per 1,000 live births, weighted by estimated births (population x crude birth rate). Population-weighting understated the world rate by ~9 points.
+	measure 'Infant Mortality (per 1,000)' =
+			VAR t =
+			    FILTER (
+			        ADDCOLUMNS (
+			            CALCULATETABLE ( VALUES ( Countries[Country Code] ), Countries[Is Aggregate] = FALSE () ),
+			            "@v", [_Infant Mortality],
+			            "@w", [_Births]
+			        ),
+			        NOT ISBLANK ( [@v] ) && NOT ISBLANK ( [@w] )
+			    )
+			RETURN
+			    DIVIDE ( SUMX ( t, [@v] * [@w] ), SUMX ( t, [@w] ) )
+		formatString: 0.0
+		displayFolder: 3. Health
+		lineageTag: 20cb39cb-dd03-4bcb-b462-fefe62ed51fd
+
+	/// Current health expenditure as % of GDP, GDP-weighted.
+	measure 'Health Spending % GDP' =
+			VAR t =
+			    FILTER (
+			        ADDCOLUMNS (
+			            CALCULATETABLE ( VALUES ( Countries[Country Code] ), Countries[Is Aggregate] = FALSE () ),
+			            "@v", [_Health Spend],
+			            "@w", [_GDP]
+			        ),
+			        NOT ISBLANK ( [@v] ) && NOT ISBLANK ( [@w] )
+			    )
+			RETURN
+			    DIVIDE ( SUMX ( t, [@v] * [@w] ), SUMX ( t, [@w] ) )
+		formatString: 0.0"%"
+		displayFolder: 3. Health
+		lineageTag: f91c393b-8537-4ca2-b4dc-c215b93d2ea4
+
+	/// Share of population with access to electricity, population-weighted.
+	measure 'Electricity Access %' =
+			VAR t =
+			    FILTER (
+			        ADDCOLUMNS (
+			            CALCULATETABLE ( VALUES ( Countries[Country Code] ), Countries[Is Aggregate] = FALSE () ),
+			            "@v", [_Electricity],
+			            "@w", [_Population]
+			        ),
+			        NOT ISBLANK ( [@v] ) && NOT ISBLANK ( [@w] )
+			    )
+			RETURN
+			    DIVIDE ( SUMX ( t, [@v] * [@w] ), SUMX ( t, [@w] ) )
+		formatString: 0.0"%"
+		displayFolder: 4. Infrastructure
+		lineageTag: 5d3c27f7-a9c7-45aa-a51c-6ada48a46400
+
+	/// Share of population using the internet, population-weighted.
+	measure 'Internet Users %' =
+			VAR t =
+			    FILTER (
+			        ADDCOLUMNS (
+			            CALCULATETABLE ( VALUES ( Countries[Country Code] ), Countries[Is Aggregate] = FALSE () ),
+			            "@v", [_Internet],
+			            "@w", [_Population]
+			        ),
+			        NOT ISBLANK ( [@v] ) && NOT ISBLANK ( [@w] )
+			    )
+			RETURN
+			    DIVIDE ( SUMX ( t, [@v] * [@w] ), SUMX ( t, [@w] ) )
+		formatString: 0.0"%"
+		displayFolder: 4. Infrastructure
+		lineageTag: ab3443fd-5d56-4aa8-89af-74123c314d82
+
+	/// Population x (1 - electricity access %), summed by economy.
+	measure 'People Without Electricity' =
+			SUMX (
+			    CALCULATETABLE ( VALUES ( Countries[Country Code] ), Countries[Is Aggregate] = FALSE () ),
+			    VAR e = [_Electricity]
+			    RETURN IF ( NOT ISBLANK ( e ), [_Population] * ( 1 - e / 100 ) )
+			)
+		formatString: #,0
+		displayFolder: 4. Infrastructure
+		lineageTag: 441958c1-62ce-4199-a35b-1739b23657b6
+
+	/// Population x (1 - internet users %), summed by economy.
+	measure 'People Offline' =
+			SUMX (
+			    CALCULATETABLE ( VALUES ( Countries[Country Code] ), Countries[Is Aggregate] = FALSE () ),
+			    VAR i = [_Internet]
+			    RETURN IF ( NOT ISBLANK ( i ), [_Population] * ( 1 - i / 100 ) )
+			)
+		formatString: #,0
+		displayFolder: 4. Infrastructure
+		lineageTag: b771a261-e881-4a83-82b2-92f715605013
+
+	measure 'Report Year' = MAX ( Years[Year] )
+		formatString: 0
+		displayFolder: 5. Time
+		lineageTag: b8be7bda-cdc5-4ad9-84fb-99eea454977e
+
+	measure 'Report Year Label' = "Latest available data up to " & MAX ( Years[Year] ) & " | Source: World Bank WDI"
+		displayFolder: 5. Time
+		lineageTag: 188b5061-7746-4696-858a-edd8235722d0
+
+	measure 'GDP per Capita 2000 (US$)' = CALCULATE ( [GDP per Capita (US$)], Years[Year] = 2000 )
+		formatString: \$#,0
+		displayFolder: 5. Time
+		lineageTag: d74fac6e-cbae-4bcd-853f-a523ebfe7223
+
+	measure 'GDP per Capita Change since 2000 %' = DIVIDE ( [GDP per Capita (US$)] - [GDP per Capita 2000 (US$)], [GDP per Capita 2000 (US$)] )
+		formatString: +0%;-0%;0%
+		displayFolder: 5. Time
+		lineageTag: b535b3cd-d632-4435-91b0-0f6c9fa37413
+
+	measure 'Life Expectancy Gain since 2000 (yrs)' = [Life Expectancy (yrs)] - CALCULATE ( [Life Expectancy (yrs)], Years[Year] = 2000 )
+		formatString: +0.0;-0.0;0.0
+		displayFolder: 5. Time
+		lineageTag: e4213c9a-b4bd-4858-a8a5-cd89bd371c30
+
+	/// Rank of the economy by GDP per capita among economies in the current selection.
+	measure 'GDP per Capita Rank' =
+			IF (
+			    HASONEVALUE ( Countries[Country] ) && NOT ISBLANK ( [GDP per Capita (US$)] ),
+			    RANKX (
+			        FILTER ( ALLSELECTED ( Countries[Country], Countries[Is Aggregate] ), Countries[Is Aggregate] = FALSE () ),
+			        [GDP per Capita (US$)],
+			        ,
+			        DESC
+			    )
+			)
+		formatString: #,0
+		displayFolder: 1. Economy
+		lineageTag: 31e93c47-0441-4dd3-8fa1-5df195061dcb
+
+	measure '_Labor Force' = CALCULATE ( [Latest Value], Indicators[Indicator Code] = "SL.TLF.TOTL.IN" )
+		isHidden
+		displayFolder: 0. Engine
+		lineageTag: f0025f00-7eaa-4735-858a-fecf06dc9424
+
+	/// Estimated live births = population x crude birth rate / 1,000.
+	measure _Births =
+			SUMX (
+			    CALCULATETABLE ( VALUES ( Countries[Country Code] ), Countries[Is Aggregate] = FALSE () ),
+			    VAR cbr = CALCULATE ( [Latest Value], Indicators[Indicator Code] = "SP.DYN.CBRT.IN" )
+			    RETURN IF ( NOT ISBLANK ( cbr ), [_Population] * cbr / 1000 )
+			)
+		isHidden
+		displayFolder: 0. Engine
+		lineageTag: 698eb289-4ae1-44f6-978e-2b63b97dcdd6
+
+	column x
+		isHidden
+		lineageTag: c888dd29-0d8c-4b52-93e6-08ba77a007ae
+		isNameInferred
+		sourceColumn: [x]
+
+	partition _Measures = calculated
+		mode: import
+		source = ROW ( "x", BLANK () )
+

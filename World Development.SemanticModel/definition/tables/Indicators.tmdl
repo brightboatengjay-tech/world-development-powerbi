@@ -1,0 +1,44 @@
+/// Dimension: one row per World Bank indicator in the model.
+table Indicators
+	lineageTag: 4c758bf6-5e4d-4d7a-bf9d-67aa04d57d50
+
+	column 'Indicator Code'
+		dataType: string
+		lineageTag: 719f0779-9af3-49dc-bc6e-09d8f0d925d5
+		summarizeBy: none
+		sourceColumn: Indicator Code
+
+	column Indicator
+		dataType: string
+		lineageTag: 8858ac1d-c49b-4b4a-b97b-b37fa33f6bdb
+		summarizeBy: none
+		sourceColumn: Indicator
+		sortByColumn: 'Sort Order'
+
+	column Category
+		dataType: string
+		lineageTag: e5e0c7fd-2237-4f6a-b67b-3e9b1dc3a1d0
+		summarizeBy: none
+		sourceColumn: Category
+
+	column Unit
+		dataType: string
+		lineageTag: 4ff15a85-7d09-4421-af36-08b94c7e6ab1
+		summarizeBy: none
+		sourceColumn: Unit
+
+	column 'Sort Order'
+		dataType: int64
+		isHidden
+		lineageTag: 6229a77a-e874-46f6-86f2-214437449ded
+		summarizeBy: none
+		sourceColumn: Sort Order
+
+	partition Indicators = m
+		mode: import
+		source =
+				let
+				    Source = IndicatorList
+				in
+				    Source
+

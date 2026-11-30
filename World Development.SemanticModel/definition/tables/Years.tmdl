@@ -1,0 +1,15 @@
+/// Year dimension 2000-2025.
+table Years
+	lineageTag: f09a73b1-34f3-46fd-8cff-8b8d2a071423
+
+	column Year
+		formatString: 0
+		lineageTag: cbe51d9e-8b1f-4cd4-90ae-2c023a87c2d8
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year]
+
+	partition Years = calculated
+		mode: import
+		source = SELECTCOLUMNS ( GENERATESERIES ( 2000, 2025, 1 ), "Year", [Value] )
+

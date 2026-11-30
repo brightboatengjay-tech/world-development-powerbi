@@ -1,0 +1,76 @@
+/// Fact: one row per economy x indicator x year, loaded live from the World Bank API.
+table 'Indicator Values'
+	lineageTag: 42dce4f6-34ff-4d62-8bd9-e3d229a93b2b
+
+	column 'Country Code'
+		dataType: string
+		isHidden
+		lineageTag: 294df111-e9fe-4e73-9667-ce9580713d54
+		summarizeBy: none
+		sourceColumn: Country Code
+
+	column 'Indicator Code'
+		dataType: string
+		isHidden
+		lineageTag: 03c56660-1667-4e37-912b-694bc7641e7a
+		summarizeBy: none
+		sourceColumn: Indicator Code
+
+	column Year
+		dataType: int64
+		isHidden
+		lineageTag: 48e63899-2cfe-4cf2-b1bc-5534e415a511
+		summarizeBy: none
+		sourceColumn: Year
+
+	column Value
+		dataType: double
+		lineageTag: 1dbc9ee5-22eb-48a5-963d-aaf8af942826
+		summarizeBy: none
+		sourceColumn: Value
+
+	partition 'Indicator Values' = m
+		mode: import
+		source =
+				let
+				    // World Development Indicators loaded into the model (keep in sync with the Indicators table)
+				    IndicatorCodes = {
+				        "NY.GDP.MKTP.CD", "NY.GDP.PCAP.CD", "NY.GDP.MKTP.KD.ZG", "FP.CPI.TOTL.ZG",
+				        "SL.UEM.TOTL.ZS", "SL.TLF.TOTL.IN", "SP.POP.TOTL", "SP.URB.TOTL.IN.ZS", "SP.DYN.CBRT.IN",
+				        "SP.DYN.LE00.IN", "SP.DYN.IMRT.IN", "SH.XPD.CHEX.GD.ZS", "EG.ELC.ACCS.ZS", "IT.NET.USER.ZS"
+				    },
+				    Years = "2000:2025",
+				    // Calls the World Bank API for one indicator and follows paging
+				    GetIndicator = (code as text) as table =>
+				        let
+				            GetPage = (p as number) =>
+				                Json.Document(
+				                    Web.Contents(
+				                        "https://api.worldbank.org/v2",
+				                        [
+				                            RelativePath = "country/all/indicator/" & code,
+				                            Query = [format = "json", date = Years, per_page = "20000", page = Text.From(p)]
+				                        ]
+				                    )
+				                ),
+				            First = GetPage(1),
+				            Pages = First{0}[pages],
+				            Rest = if Pages > 1 then List.Transform({2..Pages}, each GetPage(_){1}) else {},
+				            Records = List.Combine({First{1}} & Rest),
+				            Rows = List.Transform(
+				                Records,
+				                (r) => [
+				                    #"Country Code" = r[countryiso3code],
+				                    #"Indicator Code" = r[indicator][id],
+				                    Year = Number.From(r[date]),
+				                    Value = r[value]
+				                ]
+				            )
+				        in
+				            Table.FromRecords(Rows, type table [#"Country Code" = text, #"Indicator Code" = text, Year = number, Value = number]),
+				    Source = Table.Combine(List.Transform(IndicatorCodes, GetIndicator)),
+				    Filtered = Table.SelectRows(Source, each [Value] <> null and [Country Code] <> null and [Country Code] <> ""),
+				    Typed = Table.TransformColumnTypes(Filtered, {{"Year", Int64.Type}, {"Value", type number}})
+				in
+				    Typed
+

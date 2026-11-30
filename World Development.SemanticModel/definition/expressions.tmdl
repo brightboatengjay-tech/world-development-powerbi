@@ -1,0 +1,23 @@
+/// The World Development Indicators loaded into the model, with friendly names, categories and units.
+expression IndicatorList =
+		#table(
+		    type table [#"Indicator Code" = text, Indicator = text, Category = text, Unit = text, #"Sort Order" = Int64.Type],
+		    {
+		        {"NY.GDP.MKTP.CD", "GDP (current US$)", "Economy", "US$", 1},
+		        {"NY.GDP.PCAP.CD", "GDP per capita (current US$)", "Economy", "US$", 2},
+		        {"NY.GDP.MKTP.KD.ZG", "GDP growth (annual %)", "Economy", "%", 3},
+		        {"FP.CPI.TOTL.ZG", "Inflation, consumer prices (annual %)", "Economy", "%", 4},
+		        {"SL.UEM.TOTL.ZS", "Unemployment (% of labor force, ILO modeled)", "Economy", "%", 5},
+		        {"SL.TLF.TOTL.IN", "Labor force, total", "Economy", "people", 6},
+		        {"SP.POP.TOTL", "Population, total", "People", "people", 7},
+		        {"SP.URB.TOTL.IN.ZS", "Urban population (% of total)", "People", "%", 8},
+		        {"SP.DYN.CBRT.IN", "Birth rate, crude (per 1,000 people)", "People", "per 1,000", 9},
+		        {"SP.DYN.LE00.IN", "Life expectancy at birth (years)", "Health", "years", 10},
+		        {"SP.DYN.IMRT.IN", "Infant mortality (per 1,000 live births)", "Health", "per 1,000", 11},
+		        {"SH.XPD.CHEX.GD.ZS", "Current health expenditure (% of GDP)", "Health", "%", 12},
+		        {"EG.ELC.ACCS.ZS", "Access to electricity (% of population)", "Infrastructure", "%", 13},
+		        {"IT.NET.USER.ZS", "Internet users (% of population)", "Infrastructure", "%", 14}
+		    }
+		)
+	lineageTag: 556ea762-3f84-4b81-ac0e-edae6ff784c5
+

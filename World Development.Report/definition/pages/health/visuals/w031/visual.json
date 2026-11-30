@@ -1,0 +1,37 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "w031",
+  "position": {
+    "x": 228,
+    "y": 92,
+    "z": 31000,
+    "width": 196,
+    "height": 96,
+    "tabOrder": 31
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Life Expectancy Gain since 2000 (yrs)"
+                }
+              },
+              "queryRef": "_Measures.Life Expectancy Gain since 2000 (yrs)",
+              "nativeQueryRef": "Life Expectancy Gain since 2000 (yrs)"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

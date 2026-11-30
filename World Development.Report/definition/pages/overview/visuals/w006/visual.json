@@ -1,0 +1,37 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "w006",
+  "position": {
+    "x": 436,
+    "y": 92,
+    "z": 6000,
+    "width": 196,
+    "height": 96,
+    "tabOrder": 6
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "GDP per Capita (US$)"
+                }
+              },
+              "queryRef": "_Measures.GDP per Capita (US$)",
+              "nativeQueryRef": "GDP per Capita (US$)"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

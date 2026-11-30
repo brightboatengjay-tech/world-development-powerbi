@@ -1,0 +1,37 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "w035",
+  "position": {
+    "x": 1060,
+    "y": 92,
+    "z": 35000,
+    "width": 196,
+    "height": 96,
+    "tabOrder": 35
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "People Offline"
+                }
+              },
+              "queryRef": "_Measures.People Offline",
+              "nativeQueryRef": "People Offline"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

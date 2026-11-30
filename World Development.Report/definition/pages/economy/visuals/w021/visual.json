@@ -1,0 +1,37 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "w021",
+  "position": {
+    "x": 852,
+    "y": 92,
+    "z": 21000,
+    "width": 196,
+    "height": 96,
+    "tabOrder": 21
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Share of World GDP %"
+                }
+              },
+              "queryRef": "_Measures.Share of World GDP %",
+              "nativeQueryRef": "Share of World GDP %"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
